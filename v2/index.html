@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitStroy — строим высоко, сдаём вовремя</title>
+<meta name="claude:search" content="Учебный лендинг вымышленной строительной компании GitStroy. Лоадер с краном, 3D-грузовик уезжает по скроллу, высотка достраивается при прокрутке, по клику на этаж открывается интерьер со стадиями отделки, счётчик дней стройки и погрузчик с ковшом. Белый с ультрамарином и коралловым акцентом.">
+<meta name="description" content="GitStroy: жилые дома и коммерческие объекты в Алматы и Астане. Учебный демо-сайт.">
+<meta name="theme-color" content="#1d2bd8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2bd8'/%3E%3Cpath d='M18 46V26l14-8 14 8v20' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Crect x='28' y='34' width='8' height='12' fill='%23ff5a47'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=3">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+
+<!-- ЛОАДЕР: крюк крана опускает логотип, счётчик до 100% -->
+<div class="loader" id="loader">
+  <svg class="loader__crane" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+    <g fill="none" stroke="#1d2bd8" stroke-width="3">
+      <path d="M120 40 H1080 M120 80 H1080"/>
+      <path d="M120 80 L160 40 L200 80 L240 40 L280 80 L320 40 L360 80 L400 40 L440 80 L480 40 L520 80 L560 40 L600 80 L640 40 L680 80 L720 40 L760 80 L800 40 L840 80 L880 40 L920 80 L960 40 L1000 80 L1040 40 L1080 80"/>
+    </g>
+    <rect x="585" y="78" width="30" height="14" rx="3" fill="#1d2bd8"/>
+  </svg>
+  <div class="loader__drop" id="loaderDrop">
+    <i class="loader__cable"></i>
+    <svg class="loader__hook" viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="0" width="16" height="14" rx="3" fill="#ff5a47"/><path d="M20 14 V36 a10 10 0 1 1 -10 -10" fill="none" stroke="#0d1030" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="loader__logo"><span>GIT</span><span>STROY</span><small>Строительная группа</small></div>
+  </div>
+  <div class="loader__count"><b id="loaderNum">0</b><sup>%</sup></div>
+  <div class="loader__note">Поднимаем стройплощадку</div>
+  <div class="loader__bar"><i id="loaderBar"></i></div>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a href="#hero" class="logo" aria-label="GitStroy, на главную"><b>GIT</b>STROY</a>
+  <nav class="nav">
+    <a href="#tower">Объект</a>
+    <a href="#days">Ход стройки</a>
+    <a href="#heavy">Техника</a>
+    <a href="#services">Услуги</a>
+    <a href="#contact">Контакты</a>
+  </nav>
+  <a href="#contact" class="btn btn--sm magnet">Обсудить проект</a>
+</header>
+
+<main>
+  <!-- 1. ГЕРОЙ: грузовик стоит на дороге, по скроллу уезжает -->
+  <section class="hero" id="hero">
+    <p class="eyebrow">Алматы · Астана · с 2009 года</p>
+    <h1 class="split">Строим высоко.<br>Сдаём вовремя.</h1>
+    <p class="hero__lead">Жилые комплексы, бизнес-центры и частные дома под ключ. Своя техника, свои бригады, один ответственный за весь объект.</p>
+    <div class="hero__cta">
+      <a href="#tower" class="btn magnet">Смотреть объект</a>
+      <a href="#services" class="link">Наши услуги →</a>
+    </div>
+    <div class="hero__stats">
+      <div><b data-count="47">0</b><span>сданных объектов</span></div>
+      <div><b data-count="312">0</b><span>тыс. м² построено</span></div>
+      <div><b data-count="0">0</b><span>сорванных сроков</span></div>
+    </div>
+    <div class="road" aria-hidden="true"><i></i></div>
+  </section>
+
+  <!-- бегущая строка -->
+  <div class="ticker" aria-hidden="true"><div class="ticker__in" id="ticker">
+    <span>Котлован</span><span>Монолит</span><span>Каркас</span><span>Фасад</span><span>Инженерия</span><span>Отделка</span><span>Сдача ключей</span>
+    <span>Котлован</span><span>Монолит</span><span>Каркас</span><span>Фасад</span><span>Инженерия</span><span>Отделка</span><span>Сдача ключей</span>
+  </div></div>
+
+  <!-- 2. ОБЪЕКТ: высотка достраивается скроллом, выбор этажа -->
+  <section class="tower" id="tower">
+    <div class="tower__pin">
+      <div class="tower__text">
+        <p class="eyebrow">ЖК «Алатау Вью» · 16 этажей</p>
+        <h2>Выберите этаж и&nbsp;загляните внутрь</h2>
+        <p class="muted">Листайте, и дом достроится на ваших глазах. Наведите на этаж, чтобы увидеть, что там происходит сейчас.</p>
+        <div class="tower__ready"><b id="readyNum">0</b><span>% готовности</span></div>
+        <div class="floorinfo" id="floorInfo" aria-live="polite">
+          <span class="floorinfo__n">—</span>
+          <span class="floorinfo__t">Наведите на этаж</span>
+        </div>
+      </div>
+      <div class="tower__stage" id="towerStage">
+        <img class="tower__img tower__img--build" id="imgBuild" src="img/tower-build.webp" alt="Дом в процессе строительства">
+        <img class="tower__img tower__img--done" id="imgDone" src="img/tower-done.webp" alt="Готовый жилой комплекс">
+        <div class="floors" id="floors" role="list" aria-label="Этажи"></div>
+        <div class="tower__hint">Клик по этажу →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ХОД СТРОЙКИ: счётчик дней -->
+  <section class="days" id="days">
+    <div class="days__pin">
+      <p class="eyebrow">Ход строительства</p>
+      <div class="days__big"><span>День</span><b id="dayNum">1</b></div>
+      <div class="days__line"><i id="dayBar"></i></div>
+      <ol class="days__stages" id="stages">
+        <li data-at="0"><b>Котлован</b><span>1–38 день</span></li>
+        <li data-at=".2"><b>Монолит</b><span>39–160</span></li>
+        <li data-at=".45"><b>Каркас</b><span>161–290</span></li>
+        <li data-at=".7"><b>Фасад и сети</b><span>291–380</span></li>
+        <li data-at=".9"><b>Сдача</b><span>412 день</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. ТЕХНИКА: погрузчик на ультрамариновой полосе -->
+  <section class="heavy" id="heavy">
+    <div class="heavy__stripe" aria-hidden="true"></div>
+    <div class="heavy__text">
+      <p class="eyebrow">Свой парк техники</p>
+      <h2 class="heavy__title split">Тяжёлая<br>работа.</h2>
+      <p class="muted">Не ждём подрядчиков и не платим за простой. Вся техника наша, обслуживается на своей базе.</p>
+      <div class="heavy__stats">
+        <div><b data-count="34">0</b><span>единицы техники</span></div>
+        <div><b data-count="1240">0</b><span>тонн в смену</span></div>
+        <div><b data-count="24">0</b><span>часа на выезд</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. УСЛУГИ -->
+  <section class="services" id="services">
+    <p class="eyebrow">Что строим</p>
+    <h2>Четыре направления, одна ответственность</h2>
+    <div class="cards">
+      <article class="card"><span class="card__n">01</span><h3>Жилые комплексы</h3><p>От котлована до сдачи ключей. Монолит, каркас, вентфасады.</p></article>
+      <article class="card"><span class="card__n">02</span><h3>Коммерция</h3><p>Бизнес-центры, склады, ритейл. Работаем по графику арендатора.</p></article>
+      <article class="card"><span class="card__n">03</span><h3>Частные дома</h3><p>Коробка или под ключ. Проект, смета, надзор в одном договоре.</p></article>
+      <article class="card"><span class="card__n">04</span><h3>Аренда техники</h3><p>Краны, самосвалы, погрузчики с операторами. Выезд за 24 часа.</p></article>
+    </div>
+  </section>
+
+  <!-- 6. CTA -->
+  <section class="cta" id="contact">
+    <h2 class="cta__title split">Есть что<br>построить?</h2>
+    <p class="muted">Оставьте задачу, инженер перезвонит в течение дня и посчитает смету бесплатно.</p>
+    <form class="cta__form" id="form" novalidate>
+      <input name="name" placeholder="Имя" autocomplete="name" required>
+      <input name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
+      <button class="btn magnet" type="submit">Отправить</button>
+    </form>
+    <p class="cta__ok" id="formOk" hidden>Спасибо! Это демо-сайт, заявка никуда не отправлена.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__big">GITSTROY</div>
+  <div class="foot__row">
+    <span>Алматы, пр. Аль-Фараби 77 · Астана, ул. Сыганак 18</span>
+    <span>+7 727 300-00-00 · hello@gitstroy.kz</span>
+    <span>Демо-проект для портфолио. Компания и контакты вымышлены.</span>
+  </div>
+</footer>
+
+<!-- окно этажа: влёт внутрь, стадии отделки -->
+<div class="floorview" id="floorView" hidden>
+  <div class="floorview__imgs" id="fvImgs"></div>
+  <div class="floorview__ui">
+    <button class="floorview__x" id="fvClose" aria-label="Закрыть">×</button>
+    <div class="floorview__bottom">
+      <div class="floorview__title"><span id="fvFloor">Этаж 9</span><b id="fvStage">Каркас</b></div>
+      <div class="floorview__tabs" id="fvTabs" role="tablist"></div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js?v=3"></script>
+<script id="gsWatch">setTimeout(function(){if(!window.__gsReady){var l=document.getElementById("loader");if(l)l.remove();}},15000);</script>
+</body>
+</html>
